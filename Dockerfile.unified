@@ -1,0 +1,89 @@
+###############################################
+# Stage 1: Build React frontend
+###############################################
+FROM node:20-slim AS frontend-build
+ARG APT_MIRROR=mirrors.aliyun.com
+RUN if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
+        sed -i "s|deb.debian.org|${APT_MIRROR}|g; s|security.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list.d/debian.sources; \
+    elif [ -f /etc/apt/sources.list ]; then \
+        sed -i "s|deb.debian.org|${APT_MIRROR}|g; s|security.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list; \
+    fi && \
+    apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+
+WORKDIR /frontend
+
+# Copy frontend source
+COPY rcongui/ .
+COPY .git/ .git/
+RUN git describe --tags > /frontend/tag_version || echo "unknown" > /frontend/tag_version
+RUN rm -rf .git
+
+# Install dependencies and build
+RUN npm config set registry "${NPM_REGISTRY}" && npm config set strict-ssl false && npm ci
+ENV REACT_APP_API_URL=/api/
+RUN npx browserslist@latest --update-db
+RUN npm run build
+
+###############################################
+# Stage 2: Build public frontend
+###############################################
+FROM node:20-slim AS public-frontend-build
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+
+WORKDIR /frontend_public
+COPY rcongui_public/ .
+RUN npm config set registry "${NPM_REGISTRY}" && npm config set strict-ssl false && npm ci
+RUN npm run build
+
+###############################################
+# Stage 3: Python backend + serve frontend
+###############################################
+FROM python:3.12-slim
+
+WORKDIR /code
+ARG APT_MIRROR=mirrors.aliyun.com
+ARG GITHUB_PROXY
+ARG PIP_MIRROR=https://pypi.tuna.tsinghua.edu.cn/simple
+ARG PIP_TRUSTED_HOST=pypi.tuna.tsinghua.edu.cn
+
+# Install system dependencies
+RUN if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
+        sed -i "s|deb.debian.org|${APT_MIRROR}|g; s|security.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list.d/debian.sources; \
+    elif [ -f /etc/apt/sources.list ]; then \
+        sed -i "s|deb.debian.org|${APT_MIRROR}|g; s|security.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list; \
+    fi && \
+    apt-get update -y && \
+    apt-get install -y cron logrotate git procps && \
+    rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies
+COPY requirements.txt .
+RUN cp requirements.txt /tmp/requirements.docker.txt && \
+    if [ -n "$GITHUB_PROXY" ]; then sed -i "s|git+https://github\\.com/|git+${GITHUB_PROXY}/https://github.com/|g" /tmp/requirements.docker.txt; fi && \
+    (pip install -r /tmp/requirements.docker.txt --no-compile --no-cache-dir -i "$PIP_MIRROR" --trusted-host "$PIP_TRUSTED_HOST" || \
+     pip install -r /tmp/requirements.docker.txt --no-compile --no-cache-dir) && \
+    rm -f /tmp/requirements.docker.txt
+RUN (pip install gunicorn daphne supervisor --no-compile --no-cache-dir -i "$PIP_MIRROR" --trusted-host "$PIP_TRUSTED_HOST" || \
+     pip install gunicorn daphne supervisor --no-compile --no-cache-dir)
+
+# Copy backend source
+COPY . .
+
+# Copy frontend build output into Django static directory
+COPY --from=frontend-build /frontend/dist /code/rconweb/static/frontend
+COPY --from=frontend-build /frontend/tag_version /code/tag_version
+
+# Copy public frontend build output
+COPY --from=public-frontend-build /frontend_public/dist /code/rconweb/static/frontend_public
+
+ENV PYTHONPATH=/code/
+ENV LOGGING_FILENAME=startup.log
+RUN sed -i 's/\r$//' entrypoint.sh manage.py rconweb/manage.py
+RUN chmod +x entrypoint.sh
+RUN chmod +x manage.py
+RUN chmod +x rconweb/manage.py
+
+EXPOSE 8000 8001
+
+ENTRYPOINT [ "/code/entrypoint.sh" ]

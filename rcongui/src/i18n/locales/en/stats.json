@@ -1,0 +1,50 @@
+{
+  "title": "Statistics",
+  "liveGame": {
+    "title": "Live Game",
+    "scoreboard": "Scoreboard",
+    "playerStats": "Player Statistics",
+    "loading": "Loading..."
+  },
+  "liveSessions": {
+    "title": "Live Sessions",
+    "currentSession": "Current Session",
+    "sessionHistory": "Session History",
+    "searchPlayer": "Search player",
+    "unassigned": "Unassigned",
+    "noLeader": "No Leader"
+  },
+  "games": {
+    "title": "Games",
+    "gameDetails": "Game Details",
+    "map": "Map",
+    "gameId": "Game ID",
+    "date": "Date",
+    "duration": "Duration",
+    "result": "Result",
+    "alliedScore": "Allied Score",
+    "axisScore": "Axis Score",
+    "playerCount": "Player Count",
+    "noGames": "No games found",
+    "loading": "Loading...",
+    "error": "Error: {{error}}",
+    "scoreLabel": "Score",
+    "alliesLabel": "Allies",
+    "axisLabel": "Axis",
+    "topStat": "Top {{stat}}"
+  },
+  "player": {
+    "kills": "Kills",
+    "deaths": "Deaths",
+    "kd": "K/D",
+    "combat": "Combat",
+    "offense": "Offense",
+    "defense": "Defense",
+    "support": "Support",
+    "longestStreak": "Longest Streak",
+    "kills_streak": "Kill Streak",
+    "teamKills": "Team Kills",
+    "killsPerMin": "Kills/Min",
+    "deathsPerMin": "Deaths/Min"
+  }
+}

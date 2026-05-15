@@ -1,0 +1,97 @@
+{
+  "title": "仪表盘",
+  "serverSettings": {
+    "title": "服务器设置",
+    "teamAutobalance": "队伍自动平衡",
+    "votekick": "投票踢人",
+    "teamSwitchCooldown": "换边冷却",
+    "autobalanceThreshold": "自动平衡阈值",
+    "idleAutokick": "挂机自动踢出",
+    "maxPingAutokick": "最大延迟踢出",
+    "queueLength": "排队长度",
+    "vipSlots": "VIP预留位",
+    "disabled": "已禁用"
+  },
+  "services": {
+    "title": "服务",
+    "running": "运行中",
+    "stopped": "已停止",
+    "fatal": "严重错误",
+    "exited": "已退出",
+    "start": "启动",
+    "stop": "停止",
+    "restart": "重启",
+    "webhookConfigured": "已配置Webhook"
+  },
+  "multiServer": {
+    "title": "多服总览",
+    "openPanel": "打开面板",
+    "serverNumber": "服务器 #{{number}}",
+    "currentMap": "当前地图",
+    "playerSlots": "在线人数",
+    "notAvailable": "暂无",
+    "noServers": "暂无服务器信息"
+  },
+  "mapRotation": {
+    "title": "地图图池",
+    "currentMap": "当前地图",
+    "nextMap": "下一张地图",
+    "timeRemaining": "剩余时间"
+  },
+  "automods": {
+    "title": "自动管理",
+    "enabled": "已启用",
+    "disabled": "已禁用",
+    "seeding": "暖服",
+    "seedVipReward": "暖服VIP奖励",
+    "noLeader": "无队长",
+    "noSoloTank": "禁止单人坦克",
+    "level": "等级",
+    "chatCommands": "聊天命令",
+    "rconCommands": "RCON命令",
+    "webhookConfigured": "已配置Webhook"
+  },
+  "vipWatched": {
+    "title": "VIP与可疑玩家",
+    "vip": "VIP",
+    "watched": "可疑玩家"
+  },
+  "flaggedPlayers": {
+    "title": "标记玩家"
+  },
+  "moderators": {
+    "title": "管理员",
+    "crcon": "CRCON",
+    "inGame": "游戏内"
+  },
+  "games": {
+    "title": "比赛",
+    "last15": "最近15场比赛",
+    "recentGames": "最近比赛",
+    "inProgress": "进行中",
+    "noGames": "暂无比赛数据"
+  },
+  "mapStats": {
+    "title": "地图统计",
+    "gamesPerDay": "每日比赛",
+    "gameModes": "游戏模式",
+    "avg": "均时",
+    "played": "场次",
+    "allies": "盟军",
+    "axis": "轴心",
+    "basedOn": "基于 {{count}} 场有效比赛，自 {{date}} 起",
+    "invalidExcluded": "{{count}} 场无效比赛已排除",
+    "validGameRules": "有效比赛条件：时长10-200分钟，最终比分合计为5（遭遇战除外），双方数据完整"
+  },
+  "logs": {
+    "title": "日志",
+    "admin": "管理员",
+    "noLogs": "暂无日志"
+  },
+  "units": {
+    "min": "分钟",
+    "players": "人",
+    "ms": "毫秒",
+    "slots": "个槽位"
+  }
+}

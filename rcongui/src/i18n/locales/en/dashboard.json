@@ -1,0 +1,97 @@
+{
+  "title": "Dashboard",
+  "serverSettings": {
+    "title": "Server Settings",
+    "teamAutobalance": "Team Autobalance",
+    "votekick": "Votekick",
+    "teamSwitchCooldown": "Team Switch Cooldown",
+    "autobalanceThreshold": "Autobalance Threshold",
+    "idleAutokick": "Idle Autokick",
+    "maxPingAutokick": "Max Ping Autokick",
+    "queueLength": "Queue Length",
+    "vipSlots": "VIP Slots",
+    "disabled": "Disabled"
+  },
+  "services": {
+    "title": "Services",
+    "running": "RUNNING",
+    "stopped": "STOPPED",
+    "fatal": "FATAL",
+    "exited": "EXITED",
+    "start": "Start",
+    "stop": "Stop",
+    "restart": "Restart",
+    "webhookConfigured": "Webhook configured"
+  },
+  "multiServer": {
+    "title": "Server Overview",
+    "openPanel": "Open Panel",
+    "serverNumber": "Server #{{number}}",
+    "currentMap": "Current Map",
+    "playerSlots": "Players",
+    "notAvailable": "N/A",
+    "noServers": "No server information available"
+  },
+  "mapRotation": {
+    "title": "Map Rotation",
+    "currentMap": "Current Map",
+    "nextMap": "Next Map",
+    "timeRemaining": "Time Remaining"
+  },
+  "automods": {
+    "title": "Automods",
+    "enabled": "ENABLED",
+    "disabled": "DISABLED",
+    "seeding": "Seeding",
+    "seedVipReward": "Seed VIP Reward",
+    "noLeader": "No Leader",
+    "noSoloTank": "No Solo Tank",
+    "level": "Level",
+    "chatCommands": "Chat Commands",
+    "rconCommands": "RCON Commands",
+    "webhookConfigured": "Webhook configured"
+  },
+  "vipWatched": {
+    "title": "VIPs & Watched",
+    "vip": "VIP",
+    "watched": "Watched"
+  },
+  "flaggedPlayers": {
+    "title": "Flagged"
+  },
+  "moderators": {
+    "title": "Moderators",
+    "crcon": "CRCON",
+    "inGame": "In-Game"
+  },
+  "games": {
+    "title": "Games",
+    "last15": "Last 15 Games",
+    "recentGames": "Recent Games",
+    "inProgress": "In Progress",
+    "noGames": "No games available"
+  },
+  "mapStats": {
+    "title": "Map Statistics",
+    "gamesPerDay": "Games per day",
+    "gameModes": "Game modes",
+    "avg": "avg",
+    "played": "Played",
+    "allies": "Allies",
+    "axis": "Axis",
+    "basedOn": "Based on {{count}} valid games since {{date}}",
+    "invalidExcluded": "{{count}} invalid games excluded",
+    "validGameRules": "A valid game must have duration 10-200 min, final score totaling 5 (except Skirmish), and complete data for both teams"
+  },
+  "logs": {
+    "title": "Logs",
+    "admin": "Admin",
+    "noLogs": "No logs available"
+  },
+  "units": {
+    "min": "min",
+    "players": "players",
+    "ms": "ms",
+    "slots": "slots"
+  }
+}

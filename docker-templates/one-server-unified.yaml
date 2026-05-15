@@ -1,0 +1,129 @@
+##############################################################################
+# Unified deployment: Backend serves frontend directly (no separate Nginx)
+# Uses Dockerfile.unified which builds frontend + backend in one image
+##############################################################################
+include:
+  - ../docker-compose-common-components.yaml
+
+networks:
+  common:
+  server1:
+
+volumes:
+  scoreboard_db:
+
+x-backend: &backend
+  build:
+    context: ..
+    dockerfile: Dockerfile.unified
+    args:
+      APT_MIRROR: ${APT_MIRROR:-mirrors.aliyun.com}
+      GITHUB_PROXY: ${GITHUB_PROXY:-}
+      PIP_MIRROR: ${PIP_MIRROR:-https://pypi.tuna.tsinghua.edu.cn/simple}
+      PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-pypi.tuna.tsinghua.edu.cn}
+      NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmmirror.com}
+  image: ${BACKEND_DOCKER_REPOSITORY}:${TAGGED_VERSION}-unified
+  environment: &backend-env
+    LOGGING_LEVEL: "INFO"
+    LOGGING_PATH: /logs/
+    CONFIG_DIR: /config/
+    HLL_REDIS_HOST: ${HLL_REDIS_HOST}
+    HLL_REDIS_PORT: ${HLL_REDIS_HOST_PORT}
+    HLL_DB_USER: ${HLL_DB_USER}
+    HLL_DB_PASSWORD: ${HLL_DB_PASSWORD}
+    HLL_DB_NAME: ${HLL_DB_NAME}
+    HLL_DB_HOST: ${HLL_DB_HOST}
+    HLL_DB_HOST_PORT: ${HLL_DB_HOST_PORT}
+    HLL_DB_URL: postgresql://${HLL_DB_USER}:${HLL_DB_PASSWORD}@${HLL_DB_HOST}:${HLL_DB_HOST_PORT}/${HLL_DB_NAME}
+    RCONWEB_API_SECRET: ${RCONWEB_API_SECRET}
+    SUPERVISOR_RPC_URL: http://supervisor:9001/RPC2
+    NB_API_WORKERS: ${NB_API_WORKERS}
+    NB_API_THREADS: ${NB_API_THREADS}
+    RCONWEB_EXTERNAL_ADDRESS: ${RCONWEB_EXTERNAL_ADDRESS}
+    DONT_SEED_ADMIN_USER: ${DONT_SEED_ADMIN_USER}
+    DEFAULT_ADMIN_USERNAME: ${DEFAULT_ADMIN_USERNAME}
+    DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD}
+    SESSION_COOKIE_DOMAIN: ${SESSION_COOKIE_DOMAIN}
+    CSRF_COOKIE_DOMAIN: ${CSRF_COOKIE_DOMAIN}
+    DOMAINS: ${DOMAINS}
+    USE_X_FORWARDED_HOST: ${USE_X_FORWARDED_HOST}
+    PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
+    SOCIAL_AUTH_BASE_URL: ${SOCIAL_AUTH_BASE_URL}
+    QQ_AUTH_APPID: ${QQ_AUTH_APPID}
+    QQ_AUTH_APPKEY: ${QQ_AUTH_APPKEY}
+    QQ_AUTH_API_BASE: ${QQ_AUTH_API_BASE}
+    QQ_AUTH_PROVIDER: ${QQ_AUTH_PROVIDER}
+  command: web
+  restart: on-failure
+  healthcheck:
+    test:
+      [
+        "CMD-SHELL",
+        "if [ -e /code/rconweb/gunicorn.pid ]; then echo 0; else echo 1; fi",
+      ]
+    start_period: 30s
+    interval: 15s
+    timeout: 30s
+    retries: 5
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    maintenance:
+      condition: service_healthy
+  volumes:
+    - ../logs:/logs/
+    - ../servicediscovery:/servicediscovery
+    - ../static:/static/
+    - ../config:/config/
+
+x-supervisor: &supervisor
+  image: ${BACKEND_DOCKER_REPOSITORY}:${TAGGED_VERSION}-unified
+  restart: on-failure
+  command: supervisor
+  volumes:
+    - ../logs:/logs/
+    - ../supervisor_data:/data
+    - ../config:/config/
+    - scoreboard_db:/scoreboard_db
+
+services:
+  ########### SERVER 1  #############
+  backend_1:
+    <<: *backend
+    environment: &env_1
+      <<: *backend-env
+      SERVER_NUMBER: ${SERVER_NUMBER}
+      HLL_HOST: ${HLL_HOST}
+      HLL_PORT: ${HLL_PORT}
+      HLL_PASSWORD: ${HLL_PASSWORD}
+      HLL_REDIS_DB: ${HLL_REDIS_DB}
+      HLL_REDIS_URL: redis://${HLL_REDIS_HOST}:${HLL_REDIS_HOST_PORT}/${HLL_REDIS_DB}
+      RCONWEB_PORT: ${RCONWEB_PORT}
+      PUBLIC_STATS_PORT: ${PUBLIC_STATS_PORT}
+      PUBLIC_STATS_PORT_HTTPS: ${PUBLIC_STATS_PORT_HTTPS}
+      GTX_SERVER_NAME_CHANGE_USERNAME: ${GTX_SERVER_NAME_CHANGE_USERNAME}
+      GTX_SERVER_NAME_CHANGE_PASSWORD: ${GTX_SERVER_NAME_CHANGE_PASSWORD}
+      SENTRY_DSN: ${SENTRY_DSN}
+    hostname: api_1
+    # Backend now serves both API and frontend directly
+    ports:
+      - ${RCONWEB_PORT}:8000
+    networks:
+      common:
+      server1:
+        aliases:
+          - backend
+  supervisor_1:
+    <<: *supervisor
+    environment:
+      <<: *env_1
+    depends_on:
+      backend_1:
+        condition: service_healthy
+    networks:
+      common:
+      server1:
+        aliases:
+          - supervisor

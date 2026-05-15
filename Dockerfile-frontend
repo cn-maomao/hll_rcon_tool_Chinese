@@ -1,0 +1,58 @@
+ARG buildImage=node:20-slim
+ARG APT_MIRROR=mirrors.aliyun.com
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+
+FROM $buildImage AS adminbuild
+ARG APT_MIRROR
+ARG NPM_REGISTRY
+
+RUN if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
+        sed -i "s|deb.debian.org|${APT_MIRROR}|g; s|security.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list.d/debian.sources; \
+    elif [ -f /etc/apt/sources.list ]; then \
+        sed -i "s|deb.debian.org|${APT_MIRROR}|g; s|security.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list; \
+    fi && \
+    apt update && apt install -y git
+
+WORKDIR /code
+
+COPY rcongui/ .
+RUN npm config set registry "${NPM_REGISTRY}" && npm config set strict-ssl false && npm ci
+ENV REACT_APP_API_URL=/api/
+COPY .git/ .git/
+COPY assets/images/ /code/public
+COPY assets/rcongui/ /code/public
+RUN git describe --tags > /code/tag_version && rm -rf .git
+RUN npx browserslist@latest --update-db
+RUN npm run build
+RUN mv /code/dist /www
+
+FROM $buildImage AS publicbuild
+ARG NPM_REGISTRY
+
+WORKDIR /code_public
+
+COPY rcongui_public/ .
+RUN npm config set registry "${NPM_REGISTRY}" && npm config set strict-ssl false && npm ci
+COPY assets/images/ /code_public/public
+COPY assets/rcongui_public/ /code_public/public
+RUN npm run build
+RUN mv /code_public/dist /www_public
+
+FROM nginx:mainline-alpine
+
+RUN apk add --no-cache openssl
+COPY rcongui/nginx.conf /etc/nginx/conf.d/default.conf
+
+WORKDIR /var/www
+
+RUN mkdir /var/www_public/
+COPY --from=publicbuild /www_public /var/www_public/
+COPY --from=adminbuild /www /var/www/
+COPY --from=adminbuild /code/tag_version /code/tag_version
+
+VOLUME /certs
+COPY rcongui/entrypoint.sh /code/entrypoint.sh
+RUN sed -i 's/\r$//' /code/entrypoint.sh
+RUN chmod +x /code/entrypoint.sh
+
+ENTRYPOINT [ "/code/entrypoint.sh" ]

@@ -1,0 +1,50 @@
+{
+  "title": "统计",
+  "liveGame": {
+    "title": "实时游戏",
+    "scoreboard": "记分板",
+    "playerStats": "玩家统计",
+    "loading": "加载中..."
+  },
+  "liveSessions": {
+    "title": "实时会话",
+    "currentSession": "当前会话",
+    "sessionHistory": "会话历史",
+    "searchPlayer": "搜索玩家",
+    "unassigned": "未分配",
+    "noLeader": "无队长"
+  },
+  "games": {
+    "title": "历史比赛",
+    "gameDetails": "比赛详情",
+    "map": "地图",
+    "gameId": "比赛 ID",
+    "date": "日期",
+    "duration": "时长",
+    "result": "结果",
+    "alliedScore": "盟军分数",
+    "axisScore": "轴心国分数",
+    "playerCount": "玩家数量",
+    "noGames": "未找到比赛记录",
+    "loading": "加载中...",
+    "error": "错误：{{error}}",
+    "scoreLabel": "比分",
+    "alliesLabel": "盟军",
+    "axisLabel": "轴心国",
+    "topStat": "{{stat}} 排行"
+  },
+  "player": {
+    "kills": "击杀",
+    "deaths": "死亡",
+    "kd": "K/D",
+    "combat": "战斗",
+    "offense": "进攻",
+    "defense": "防守",
+    "support": "支援",
+    "longestStreak": "最长连杀",
+    "kills_streak": "连杀",
+    "teamKills": "误杀",
+    "killsPerMin": "击杀/分钟",
+    "deathsPerMin": "死亡/分钟"
+  }
+}
